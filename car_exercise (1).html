@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read and Colour!</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;800&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #e0f4ff;
+    --orange: #ff6b35;
+    --yellow: #ffd166;
+    --green: #06d6a0;
+    --blue: #118ab2;
+    --red: #ef476f;
+    --purple: #7b2d8b;
+    --white: #ffffff;
+    --dark: #1a1a2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(135deg, #e0f4ff 0%, #fef9c3 100%);
+    font-family: 'Baloo 2', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating clouds background */
+  .cloud {
+    position: fixed;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.6;
+    animation: drift linear infinite;
+    z-index: 0;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud1 { width: 120px; height: 40px; top: 10%; left: -130px; animation-duration: 18s; animation-delay: 0s; }
+  .cloud1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+  .cloud1::after { width: 45px; height: 45px; top: -20px; left: 55px; }
+  .cloud2 { width: 90px; height: 30px; top: 30%; left: -100px; animation-duration: 24s; animation-delay: 5s; }
+  .cloud2::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+  .cloud2::after { width: 35px; height: 35px; top: -15px; left: 40px; }
+  .cloud3 { width: 150px; height: 50px; top: 60%; left: -160px; animation-duration: 20s; animation-delay: 9s; }
+  .cloud3::before { width: 70px; height: 70px; top: -35px; left: 25px; }
+  .cloud3::after { width: 55px; height: 55px; top: -25px; left: 70px; }
+  @keyframes drift { from { left: -200px; } to { left: 110%; } }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    animation: bounceIn 0.7s ease;
+  }
+  .header h1 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 900;
+    color: var(--orange);
+    text-shadow: 3px 3px 0 #ffd166, 5px 5px 0 rgba(0,0,0,0.1);
+    letter-spacing: -1px;
+  }
+  .header p {
+    font-size: 1.1rem;
+    color: #555;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Exercise section */
+  .exercise-card {
+    background: white;
+    border-radius: 28px;
+    padding: 28px 24px 32px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+    margin-bottom: 24px;
+    animation: slideUp 0.6s ease both;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .section-num {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+  }
+  .section-label {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(1.3rem, 4vw, 1.8rem);
+    font-weight: 900;
+    color: var(--blue);
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Road scene */
+  .road-scene {
+    background: linear-gradient(180deg, #87CEEB 0%, #b8e4f7 40%, #90c97a 40%, #79b865 50%, #555 50%, #666 60%, #555 60%, #555 100%);
+    border-radius: 18px;
+    padding: 20px 16px 16px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 28px;
+    min-height: 200px;
+  }
+  /* Road markings */
+  .road-scene::after {
+    content: '';
+    position: absolute;
+    bottom: 38px;
+    left: 0; right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, white 0, white 30px, transparent 30px, transparent 60px);
+  }
+
+  .cars-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding-bottom: 10px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .car-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .car-label {
+    background: white;
+    border-radius: 50%;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    color: #333;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    position: absolute;
+    bottom: 8px;
+  }
+
+  /* SVG Car */
+  .car-svg {
+    width: 160px;
+    height: auto;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.25));
+    transition: transform 0.3s ease;
+    cursor: pointer;
+  }
+  .car-svg:hover { transform: scale(1.05) translateY(-4px); }
+  .car-svg.colored { animation: carReveal 0.5s ease; }
+  @keyframes carReveal {
+    0% { transform: scale(1.15); filter: drop-shadow(0 0 16px gold) drop-shadow(2px 4px 6px rgba(0,0,0,0.25)); }
+    100% { transform: scale(1); filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.25)); }
+  }
+
+  .car-letter {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: white;
+    background: rgba(0,0,0,0.35);
+    border-radius: 8px;
+    padding: 2px 10px;
+    margin-top: 4px;
+  }
+
+  /* Sentences */
+  .sentences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .sentence-card {
+    flex: 1;
+    min-width: 200px;
+    max-width: 260px;
+    background: linear-gradient(135deg, #f8f9ff, #eef2ff);
+    border-radius: 18px;
+    padding: 16px;
+    border: 3px solid #e0e7ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.3s ease;
+  }
+  .sentence-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+  .sentence-card.matched {
+    border-color: var(--green);
+    background: linear-gradient(135deg, #f0fff8, #dcfff3);
+  }
+
+  .sentence-num {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sentence-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #333;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  /* Color swatches to pick */
+  .color-pick {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .swatch {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 3px solid white;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .swatch:hover { transform: scale(1.2); box-shadow: 0 4px 14px rgba(0,0,0,0.3); }
+  .swatch.selected {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 3px white, 0 0 0 5px #333;
+  }
+  .swatch-blue { background: #2563eb; }
+  .swatch-green { background: #16a34a; }
+  .swatch-red { background: #dc2626; }
+
+  /* Answer box */
+  .answer-box {
+    width: 50px; height: 50px;
+    border: 3px dashed #aaa;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    background: #fafafa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+  .answer-box.correct {
+    border-color: var(--green);
+    background: #dcfce7;
+    border-style: solid;
+    animation: popIn 0.4s ease;
+  }
+  .answer-box.wrong {
+    border-color: var(--red);
+    background: #fee2e2;
+    border-style: solid;
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.5); } 60% { transform: scale(1.2); } 100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  /* Instructions */
+  .instruction-banner {
+    background: linear-gradient(135deg, var(--yellow), #ffb347);
+    border-radius: 16px;
+    padding: 12px 20px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    color: #7a4100;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.1);
+  }
+
+  /* Score / result */
+  .score-bar {
+    text-align: center;
+    margin-top: 24px;
+  }
+  .check-btn {
+    background: linear-gradient(135deg, var(--orange), #ff4500);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 40px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .check-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 rgba(0,0,0,0.2); }
+  .check-btn:active { transform: translateY(2px); box-shadow: 0 3px 0 rgba(0,0,0,0.2); }
+
+  .result-msg {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-top: 16px;
+    display: none;
+    animation: bounceIn 0.6s ease;
+  }
+  .result-msg.show { display: block; }
+  .result-msg.perfect { color: #16a34a; }
+  .result-msg.good { color: var(--blue); }
+  .result-msg.try { color: var(--orange); }
+
+  .reset-btn {
+    display: none;
+    background: linear-gradient(135deg, var(--blue), #0e6e92);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+  .reset-btn.show { display: inline-block; }
+  .reset-btn:hover { transform: translateY(-2px); }
+
+  /* Stars */
+  .stars {
+    font-size: 2rem;
+    letter-spacing: 4px;
+    display: none;
+    margin-top: 8px;
+    animation: bounceIn 0.6s ease 0.3s both;
+  }
+  .stars.show { display: block; }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.1); }
+    70% { transform: scale(0.95); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* Confetti piece */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 12px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 2s ease forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Color hint tooltip */
+  .hint {
+    font-size: 0.8rem;
+    color: #888;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  @media (max-width: 600px) {
+    .car-svg { width: 100px; }
+    .sentences { flex-direction: column; align-items: center; }
+    .sentence-card { max-width: 100%; width: 100%; }
+  }
+
+  /* ===== INTRO OVERLAY ===== */
+  #introOverlay {
+    position: fixed; inset: 0;
+    background: linear-gradient(160deg, #0f2c6b 0%, #1565c0 50%, #0288d1 100%);
+    z-index: 1000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  #introOverlay.hidden { display: none; }
+
+  .intro-step { display: none; flex-direction: column; align-items: center; gap: 18px; max-width: 680px; width: 100%; animation: fadeSlide 0.5s ease both; }
+  .intro-step.active { display: flex; }
+  @keyframes fadeSlide { from { opacity:0; transform: translateY(24px); } to { opacity:1; transform: translateY(0); } }
+
+  /* Step dots */
+  .step-dots { display: flex; gap: 10px; margin-bottom: 4px; }
+  .step-dot { width: 12px; height: 12px; border-radius: 50%; background: rgba(255,255,255,0.3); transition: all 0.3s; }
+  .step-dot.active { background: #ffd166; transform: scale(1.3); }
+  .step-dot.done { background: #06d6a0; }
+
+  .intro-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 28px;
+    padding: 28px 24px;
+    width: 100%;
+    text-align: center;
+    color: white;
+  }
+  .intro-card h2 {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 900;
+    margin-bottom: 10px;
+    color: #ffd166;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .intro-card p {
+    font-size: clamp(0.95rem, 3vw, 1.1rem);
+    line-height: 1.7;
+    opacity: 0.92;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  /* Sentence structure diagram */
+  .sentence-builder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    margin: 16px 0;
+  }
+  .s-block {
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 900;
+    font-size: clamp(1rem, 3vw, 1.25rem);
+    box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+    transition: transform 0.3s, opacity 0.3s;
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .s-block.visible { opacity: 1; transform: translateY(0); }
+  .s-block.the-art { background: #7c3aed; color: white; }
+  .s-block.color-art { background: #2563eb; color: white; }
+  .s-block.noun-art { background: #059669; color: white; }
+  .s-block.verb-art { background: #d97706; color: white; }
+  .s-block.adj-art { background: #dc2626; color: white; }
+  .s-block-label {
+    font-size: 0.65rem;
+    opacity: 0.75;
+    display: block;
+    text-align: center;
+    margin-top: 2px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .s-plus { color: #ffd166; font-size: 1.4rem; font-weight: 900; opacity: 0; transition: opacity 0.3s; }
+  .s-plus.visible { opacity: 1; }
+
+  /* Example sentence */
+  .example-sentence {
+    background: rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 14px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(1rem, 3.5vw, 1.3rem);
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    margin: 10px 0;
+    border: 2px solid rgba(255,255,255,0.25);
+    letter-spacing: 0.3px;
+  }
+  .example-sentence span { border-radius: 6px; padding: 2px 8px; margin: 0 2px; }
+  .hl-the { background: #7c3aed; }
+  .hl-color { background: #2563eb; }
+  .hl-noun { background: #059669; }
+  .hl-is { background: #d97706; }
+  .hl-adj { background: #dc2626; }
+
+  /* Build-your-own drag sentence */
+  .build-area {
+    width: 100%;
+  }
+  .word-bank {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    min-height: 54px; padding: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 16px;
+    border: 2px dashed rgba(255,255,255,0.3);
+    margin-bottom: 12px;
+  }
+  .drop-zone {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center;
+    min-height: 64px; padding: 10px 14px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 16px;
+    border: 2px dashed rgba(255,255,255,0.5);
+    margin-bottom: 10px;
+    font-size: 1rem; color: rgba(255,255,255,0.4); font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .drop-zone.has-words { font-size: inherit; color: white; }
+  .drop-zone.correct-drop { border-color: #06d6a0; background: rgba(6,214,160,0.15); }
+  .drop-zone.wrong-drop { border-color: #ef476f; background: rgba(239,71,111,0.15); }
+
+  .word-chip {
+    background: white;
+    color: #1a1a2e;
+    border-radius: 10px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    transition: transform 0.15s, box-shadow 0.15s;
+    border: 3px solid transparent;
+  }
+  .word-chip:hover { transform: scale(1.08) translateY(-2px); box-shadow: 0 5px 0 rgba(0,0,0,0.2); }
+  .word-chip.placed { background: #ffd166; color: #333; border-color: #f59e0b; }
+  .word-chip.chip-in-drop { background: #ffd166; color: #333; }
+
+  .build-feedback { font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 800; min-height: 28px; text-align: center; }
+  .build-feedback.ok { color: #06d6a0; }
+  .build-feedback.no { color: #ef476f; }
+
+  /* Quiz step */
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .quiz-opt {
+    background: rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { background: rgba(255,255,255,0.22); transform: translateX(4px); }
+  .quiz-opt.correct-opt { background: rgba(6,214,160,0.3); border-color: #06d6a0; }
+  .quiz-opt.wrong-opt { background: rgba(239,71,111,0.25); border-color: #ef476f; }
+  .quiz-opt:disabled { cursor: default; }
+
+  .quiz-feedback { font-family: 'Nunito', sans-serif; font-size: 1.1rem; font-weight: 800; min-height: 30px; text-align: center; }
+  .quiz-feedback.ok { color: #06d6a0; }
+  .quiz-feedback.no { color: #ef476f; }
+
+  /* Nav buttons */
+  .intro-nav { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-next {
+    background: linear-gradient(135deg, #ffd166, #ff9e00);
+    color: #333;
+    border: none; border-radius: 50px;
+    padding: 13px 36px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1rem; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+    transition: all 0.2s;
+    display: none;
+  }
+  .btn-next.show { display: inline-block; }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 7px 0 rgba(0,0,0,0.2); }
+  .btn-start {
+    background: linear-gradient(135deg, #06d6a0, #059669);
+    color: white; border: none; border-radius: 50px;
+    padding: 15px 44px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.2rem; font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+    transition: all 0.2s;
+    animation: pulseBtn 1.5s ease infinite;
+  }
+  @keyframes pulseBtn { 0%,100%{box-shadow:0 6px 0 rgba(0,0,0,0.2),0 0 0 0 rgba(6,214,160,0.4);} 50%{box-shadow:0 6px 0 rgba(0,0,0,0.2),0 0 0 12px rgba(6,214,160,0);} }
+  .btn-start:hover { transform: translateY(-2px) scale(1.04); }
+
+  .progress-bar-wrap { width: 100%; max-width: 680px; }
+  .progress-bar-track { height: 8px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #ffd166, #06d6a0); border-radius: 99px; transition: width 0.5s ease; }
+
+  .mascot { font-size: 3.5rem; animation: mascotBounce 2s ease infinite; }
+  @keyframes mascotBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);} }
+</style>
+</head>
+<body>
+
+<!-- ===== INTRO OVERLAY ===== -->
+<div id="introOverlay">
+
+  <!-- Progress dots -->
+  <div class="step-dots" id="stepDots">
+    <div class="step-dot active" id="dot0"></div>
+    <div class="step-dot" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- STEP 0: Welcome -->
+  <div class="intro-step active" id="step0">
+    <div class="mascot">🚗</div>
+    <div class="intro-card">
+      <h2>Welcome, Super Learner! 👋</h2>
+      <p>In this lesson, we will learn how to build sentences about <strong style="color:#ffd166">colours</strong> and <strong style="color:#ffd166">speed</strong>.</p>
+      <p style="font-size:1.3rem; margin-top:8px;">Ready? Let's go! 🚀</p>
+    </div>
+    <div class="intro-nav">
+      <button class="btn-next show" onclick="goStep(1)">Let's Start! →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: Sentence structure -->
+  <div class="intro-step" id="step1">
+    <div class="intro-card">
+      <h2>📚 How to Build a Sentence</h2>
+      <p>Every sentence about a car has <strong style="color:#ffd166">4 parts</strong>. Watch them appear!</p>
+
+      <div class="sentence-builder" id="sentenceBuilder">
+        <div class="s-block the-art" id="blk0">The <span class="s-block-label">article</span></div>
+        <div class="s-plus" id="plus0">+</div>
+        <div class="s-block color-art" id="blk1">blue <span class="s-block-label">colour</span></div>
+        <div class="s-plus" id="plus1">+</div>
+        <div class="s-block noun-art" id="blk2">car <span class="s-block-label">noun</span></div>
+        <div class="s-plus" id="plus2">+</div>
+        <div class="s-block verb-art" id="blk3">is <span class="s-block-label">verb</span></div>
+        <div class="s-plus" id="plus3">+</div>
+        <div class="s-block adj-art" id="blk4">fast <span class="s-block-label">adjective</span></div>
+      </div>
+
+      <div class="example-sentence" id="fullSentence" style="opacity:0;transition:opacity 0.5s;">
+        ➜ <span class="hl-the">The</span> <span class="hl-color">blue</span> <span class="hl-noun">car</span> <span class="hl-is">is</span> <span class="hl-adj">fast</span>.
+      </div>
+
+      <p style="font-size:0.9rem;opacity:0.75;margin-top:8px;">We always start with <em>The</em>, then the colour, then <em>car</em>, then <em>is</em>, then the speed word!</p>
+    </div>
+    <div class="intro-nav">
+      <button class="btn-next" id="nextBtn1" onclick="goStep(2)">I got it! →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Build the sentence yourself -->
+  <div class="intro-step" id="step2">
+    <div class="intro-card">
+      <h2>🔨 Build the Sentence!</h2>
+      <p>Tap the words in the <strong style="color:#ffd166">correct order</strong> to build the sentence:</p>
+      <p style="background:rgba(255,255,255,0.15);border-radius:12px;padding:10px;font-size:1.1rem;">"The <strong style="color:#ffd166">red</strong> car is <strong style="color:#ffd166">slow</strong>."</p>
+
+      <div class="build-area">
+        <div class="drop-zone" id="dropZone">Tap words in order ↓</div>
+        <div class="word-bank" id="wordBank"></div>
+        <div class="build-feedback" id="buildFeedback"></div>
+      </div>
+    </div>
+    <div class="intro-nav">
+      <button class="btn-next" id="nextBtn2" onclick="goStep(3)">Well done! →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Quick Quiz -->
+  <div class="intro-step" id="step3">
+    <div class="intro-card">
+      <h2>🧠 Quick Quiz!</h2>
+      <p>Which sentence is <strong style="color:#ffd166">correct</strong>?</p>
+      <div class="quiz-options" id="quizOptions">
+        <button class="quiz-opt" onclick="answerQuiz(this, false)">Car blue the fast is.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, true)">The blue car is fast.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false)">Is fast the car blue.</button>
+        <button class="quiz-opt" onclick="answerQuiz(this, false)">Blue is the fast car.</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+    <div class="intro-nav">
+      <button class="btn-next" id="nextBtn3" onclick="goStep(4)">Next Quiz →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Second quiz -->
+  <div class="intro-step" id="step4">
+    <div class="intro-card">
+      <h2>🏁 One More!</h2>
+      <p>Fill in the blank: "The _____ car is very slow."</p>
+      <div class="quiz-options" id="quizOptions2">
+        <button class="quiz-opt" onclick="answerQuiz2(this,'fast')">fast</button>
+        <button class="quiz-opt" onclick="answerQuiz2(this,'green')">green</button>
+        <button class="quiz-opt" onclick="answerQuiz2(this,'is')">is</button>
+        <button class="quiz-opt" onclick="answerQuiz2(this,'car')">car</button>
+      </div>
+      <div class="quiz-feedback" id="quizFeedback2"></div>
+    </div>
+    <div class="intro-nav">
+      <button class="btn-start" id="startExBtn" style="display:none" onclick="startExercise()">🚗 Start the Exercise!</button>
+      <button class="btn-next" id="nextBtn4" onclick="goStep(5)" style="display:none">Next →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Background clouds -->
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="cloud cloud3"></div>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <h1>🚗 Let's Learn Colours! 🎨</h1>
+    <p>Read the sentences and colour the cars!</p>
+  </div>
+
+  <!-- Exercise 1 -->
+  <div class="exercise-card" style="animation-delay:0.1s">
+    <div class="section-title">
+      <div class="section-num">1</div>
+      <div class="section-label">Read and Colour. Write.</div>
+    </div>
+
+    <div class="instruction-banner">
+      🖌️ Click a colour swatch, then click the matching car to colour it!
+    </div>
+
+    <!-- Road scene with cars -->
+    <div class="road-scene">
+      <div class="cars-row">
+        <!-- Car A -->
+        <div class="car-slot">
+          <svg class="car-svg" id="carA" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" onclick="paintCar('A')">
+            <!-- Body -->
+            <rect id="bodyA" x="10" y="45" width="175" height="38" rx="8" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Roof -->
+            <path id="roofA" d="M55 45 L75 20 L135 20 L155 45 Z" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Windows -->
+            <path d="M78 24 L90 44 L130 44 L142 24 Z" fill="#aee4ff" stroke="#666" stroke-width="1.5"/>
+            <line x1="111" y1="24" x2="111" y2="44" stroke="#666" stroke-width="1.5"/>
+            <!-- Wheels -->
+            <circle cx="50" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="50" cy="83" r="7" fill="#888"/>
+            <circle cx="148" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="148" cy="83" r="7" fill="#888"/>
+            <!-- Headlight -->
+            <ellipse cx="183" cy="57" rx="8" ry="6" fill="#ffe066" stroke="#bba020" stroke-width="1.5"/>
+            <!-- Bumper -->
+            <rect x="178" y="72" width="14" height="8" rx="3" fill="#bbb" stroke="#999" stroke-width="1"/>
+            <!-- Door line -->
+            <line x1="100" y1="46" x2="100" y2="83" stroke="#999" stroke-width="1.5"/>
+            <!-- Door handle -->
+            <rect x="85" y="60" width="10" height="4" rx="2" fill="#aaa"/>
+            <rect x="107" y="60" width="10" height="4" rx="2" fill="#aaa"/>
+          </svg>
+          <span class="car-letter">a</span>
+        </div>
+
+        <!-- Car B -->
+        <div class="car-slot">
+          <svg class="car-svg" id="carB" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" onclick="paintCar('B')">
+            <!-- Body (wider/sportier) -->
+            <rect id="bodyB" x="8" y="48" width="180" height="35" rx="6" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Roof (sleek) -->
+            <path id="roofB" d="M45 48 L65 18 L140 18 L160 48 Z" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Windows -->
+            <path d="M68 22 L80 47 L135 47 L148 22 Z" fill="#aee4ff" stroke="#666" stroke-width="1.5"/>
+            <line x1="109" y1="22" x2="109" y2="47" stroke="#666" stroke-width="1.5"/>
+            <!-- Wheels -->
+            <circle cx="48" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="48" cy="83" r="7" fill="#888"/>
+            <circle cx="152" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="152" cy="83" r="7" fill="#888"/>
+            <!-- Headlight -->
+            <ellipse cx="185" cy="58" rx="8" ry="5" fill="#ffe066" stroke="#bba020" stroke-width="1.5"/>
+            <!-- Grille -->
+            <rect x="178" y="64" width="14" height="10" rx="2" fill="#aaa" stroke="#888" stroke-width="1"/>
+            <line x1="185" y1="64" x2="185" y2="74" stroke="#999" stroke-width="1"/>
+            <!-- Door line -->
+            <line x1="104" y1="49" x2="104" y2="83" stroke="#999" stroke-width="1.5"/>
+            <rect x="89" y="62" width="10" height="4" rx="2" fill="#aaa"/>
+            <rect x="109" y="62" width="10" height="4" rx="2" fill="#aaa"/>
+          </svg>
+          <span class="car-letter">b</span>
+        </div>
+
+        <!-- Car C -->
+        <div class="car-slot">
+          <svg class="car-svg" id="carC" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg" onclick="paintCar('C')">
+            <!-- Body -->
+            <rect id="bodyC" x="12" y="46" width="170" height="37" rx="7" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Roof -->
+            <path id="roofC" d="M50 46 L72 22 L138 22 L158 46 Z" fill="#ddd" stroke="#999" stroke-width="2"/>
+            <!-- Windows -->
+            <path d="M75 25 L85 45 L133 45 L143 25 Z" fill="#aee4ff" stroke="#666" stroke-width="1.5"/>
+            <line x1="110" y1="25" x2="110" y2="45" stroke="#666" stroke-width="1.5"/>
+            <!-- Wheels -->
+            <circle cx="50" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="50" cy="83" r="7" fill="#888"/>
+            <circle cx="150" cy="83" r="16" fill="#222" stroke="#555" stroke-width="2"/>
+            <circle cx="150" cy="83" r="7" fill="#888"/>
+            <!-- Headlight -->
+            <ellipse cx="180" cy="57" rx="7" ry="5" fill="#ffe066" stroke="#bba020" stroke-width="1.5"/>
+            <rect x="174" y="68" width="12" height="8" rx="3" fill="#bbb" stroke="#999" stroke-width="1"/>
+            <!-- Door -->
+            <line x1="103" y1="47" x2="103" y2="83" stroke="#999" stroke-width="1.5"/>
+            <rect x="88" y="61" width="10" height="4" rx="2" fill="#aaa"/>
+            <rect x="107" y="61" width="10" height="4" rx="2" fill="#aaa"/>
+          </svg>
+          <span class="car-letter">c</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sentences + answer boxes -->
+    <div class="sentences">
+      <!-- Sentence 1 -->
+      <div class="sentence-card" id="card1">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="sentence-num">1</div>
+          <div class="sentence-text">The <strong>blue</strong> car<br>is fast.</div>
+        </div>
+        <div class="color-pick">
+          <div class="swatch swatch-blue" onclick="selectSwatch(1,'blue',this)" title="Blue"></div>
+          <div class="swatch swatch-green" onclick="selectSwatch(1,'green',this)" title="Green"></div>
+          <div class="swatch swatch-red" onclick="selectSwatch(1,'red',this)" title="Red"></div>
+        </div>
+        <div class="hint">Pick the right colour ↑</div>
+        <div class="answer-box" id="ans1" onclick="checkAnswer(1)">?</div>
+      </div>
+
+      <!-- Sentence 2 -->
+      <div class="sentence-card" id="card2">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="sentence-num">2</div>
+          <div class="sentence-text">The <strong>green</strong> car<br>is very slow.</div>
+        </div>
+        <div class="color-pick">
+          <div class="swatch swatch-blue" onclick="selectSwatch(2,'blue',this)" title="Blue"></div>
+          <div class="swatch swatch-green" onclick="selectSwatch(2,'green',this)" title="Green"></div>
+          <div class="swatch swatch-red" onclick="selectSwatch(2,'red',this)" title="Red"></div>
+        </div>
+        <div class="hint">Pick the right colour ↑</div>
+        <div class="answer-box" id="ans2" onclick="checkAnswer(2)">?</div>
+      </div>
+
+      <!-- Sentence 3 -->
+      <div class="sentence-card" id="card3">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="sentence-num">3</div>
+          <div class="sentence-text">The <strong>red</strong> car<br>is slow.</div>
+        </div>
+        <div class="color-pick">
+          <div class="swatch swatch-blue" onclick="selectSwatch(3,'blue',this)" title="Blue"></div>
+          <div class="swatch swatch-green" onclick="selectSwatch(3,'green',this)" title="Green"></div>
+          <div class="swatch swatch-red" onclick="selectSwatch(3,'red',this)" title="Red"></div>
+        </div>
+        <div class="hint">Pick the right colour ↑</div>
+        <div class="answer-box" id="ans3" onclick="checkAnswer(3)">?</div>
+      </div>
+    </div>
+
+    <div class="score-bar">
+      <button class="check-btn" onclick="checkAll()">✅ Check My Answers!</button>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="stars" id="starsRow"></div>
+      <button class="reset-btn" id="resetBtn" onclick="resetAll()">🔄 Try Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // State
+  let selectedColor = { 1: null, 2: null, 3: null };
+  // Correct: sentence 1 = blue car (a=fast), sentence 2 = green car (b=slow), sentence 3 = red car (c=slow)
+  // Car A = blue (fast), Car B = green (very slow), Car C = red (slow)
+  const correctAnswers = { 1: 'blue', 2: 'green', 3: 'red' };
+  // Car C = fastest (blue), Car A = very slow (green), Car B = slow (red)
+  const carMapping = { 1: 'C', 2: 'A', 3: 'B' };
+  const colorValues = {
+    blue: { body: '#2563eb', roof: '#1d4ed8' },
+    green: { body: '#16a34a', roof: '#15803d' },
+    red: { body: '#dc2626', roof: '#b91c1c' }
+  };
+  const colorEmoji = { blue: '🔵', green: '🟢', red: '🔴' };
+
+  function selectSwatch(sentenceNum, color, el) {
+    // Deselect others in same card
+    el.closest('.color-pick').querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedColor[sentenceNum] = color;
+    // Update answer box preview
+    const ansBox = document.getElementById('ans' + sentenceNum);
+    ansBox.textContent = colorEmoji[color];
+    ansBox.classList.remove('correct', 'wrong');
+    ansBox.style.borderColor = '';
+  }
+
+  let activeColor = null;
+
+  function paintCar(letter) {
+    if (!activeColor) return;
+    const cv = colorValues[activeColor];
+    const bodyEl = document.getElementById('body' + letter);
+    const roofEl = document.getElementById('roof' + letter);
+    if (bodyEl) { bodyEl.setAttribute('fill', cv.body); bodyEl.setAttribute('stroke', cv.roof); }
+    if (roofEl) { roofEl.setAttribute('fill', cv.roof); roofEl.setAttribute('stroke', cv.roof); }
+    document.getElementById('car' + letter).classList.add('colored');
+  }
+
+  // Also allow clicking swatch to set active color for painting
+  document.querySelectorAll('.swatch').forEach(sw => {
+    sw.addEventListener('click', function() {
+      const color = this.classList.contains('swatch-blue') ? 'blue'
+                  : this.classList.contains('swatch-green') ? 'green' : 'red';
+      activeColor = color;
+    });
+  });
+
+  function checkAnswer(num) {
+    const ans = selectedColor[num];
+    if (!ans) return;
+    const box = document.getElementById('ans' + num);
+    if (ans === correctAnswers[num]) {
+      box.classList.remove('wrong'); box.classList.add('correct');
+      box.textContent = '✓';
+      // Paint the car
+      const cv = colorValues[ans];
+      const letter = carMapping[num];
+      const bodyEl = document.getElementById('body' + letter);
+      const roofEl = document.getElementById('roof' + letter);
+      if (bodyEl) { bodyEl.setAttribute('fill', cv.body); bodyEl.setAttribute('stroke', cv.roof); }
+      if (roofEl) { roofEl.setAttribute('fill', cv.roof); }
+      document.getElementById('car' + letter).classList.add('colored');
+    } else {
+      box.classList.remove('correct'); box.classList.add('wrong');
+      box.textContent = '✗';
+      setTimeout(() => { box.textContent = colorEmoji[ans] || '?'; box.classList.remove('wrong'); }, 900);
+    }
+  }
+
+  function checkAll() {
+    let score = 0;
+    for (let i = 1; i <= 3; i++) {
+      const ans = selectedColor[i];
+      const box = document.getElementById('ans' + i);
+      if (ans === correctAnswers[i]) {
+        score++;
+        box.classList.remove('wrong'); box.classList.add('correct');
+        box.textContent = '✓';
+        // Paint car
+        const cv = colorValues[ans];
+        const letter = carMapping[i];
+        const bodyEl = document.getElementById('body' + letter);
+        const roofEl = document.getElementById('roof' + letter);
+        if (bodyEl) { bodyEl.setAttribute('fill', cv.body); bodyEl.setAttribute('stroke', cv.roof); }
+        if (roofEl) { roofEl.setAttribute('fill', cv.roof); }
+        document.getElementById('car' + letter).classList.add('colored');
+      } else if (ans) {
+        box.classList.remove('correct'); box.classList.add('wrong');
+        box.textContent = '✗';
+      }
+    }
+
+    const msg = document.getElementById('resultMsg');
+    const stars = document.getElementById('starsRow');
+    const resetBtn = document.getElementById('resetBtn');
+    msg.classList.add('show'); stars.classList.add('show'); resetBtn.classList.add('show');
+
+    if (score === 3) {
+      msg.textContent = '🎉 Amazing! You got all 3 correct!';
+      msg.className = 'result-msg show perfect';
+      stars.textContent = '⭐⭐⭐';
+      launchConfetti();
+    } else if (score === 2) {
+      msg.textContent = '👍 Great job! 2 out of 3!';
+      msg.className = 'result-msg show good';
+      stars.textContent = '⭐⭐';
+    } else if (score === 1) {
+      msg.textContent = '😊 Good try! 1 out of 3. Try again!';
+      msg.className = 'result-msg show try';
+      stars.textContent = '⭐';
+    } else {
+      msg.textContent = '😅 No worries! Read again and try!';
+      msg.className = 'result-msg show try';
+      stars.textContent = '🌟 Keep going!';
+    }
+  }
+
+  function resetAll() {
+    selectedColor = { 1: null, 2: null, 3: null };
+    activeColor = null;
+    for (let i = 1; i <= 3; i++) {
+      const box = document.getElementById('ans' + i);
+      box.textContent = '?';
+      box.classList.remove('correct', 'wrong');
+    }
+    // Reset cars
+    ['A','B','C'].forEach(l => {
+      const bodyEl = document.getElementById('body' + l);
+      const roofEl = document.getElementById('roof' + l);
+      if (bodyEl) { bodyEl.setAttribute('fill', '#ddd'); bodyEl.setAttribute('stroke', '#999'); }
+      if (roofEl) { roofEl.setAttribute('fill', '#ddd'); roofEl.setAttribute('stroke', '#999'); }
+      document.getElementById('car' + l).classList.remove('colored');
+    });
+    document.querySelectorAll('.swatch').forEach(s => s.classList.remove('selected'));
+    const msg = document.getElementById('resultMsg');
+    const stars = document.getElementById('starsRow');
+    const resetBtn = document.getElementById('resetBtn');
+    msg.classList.remove('show');
+    stars.classList.remove('show');
+    resetBtn.classList.remove('show');
+  }
+
+  // ===== INTRO LOGIC =====
+  let currentStep = 0;
+  const totalSteps = 5;
+
+  function goStep(n) {
+    // hide current
+    document.getElementById('step' + currentStep).classList.remove('active');
+    document.getElementById('dot' + Math.min(currentStep,3)).classList.remove('active');
+    document.getElementById('dot' + Math.min(currentStep,3)).classList.add('done');
+
+    currentStep = n;
+
+    const stepEl = document.getElementById('step' + n);
+    if (stepEl) {
+      stepEl.classList.add('active');
+      // reset animation
+      stepEl.style.animation = 'none';
+      requestAnimationFrame(() => { stepEl.style.animation = ''; });
+    }
+
+    // update dot
+    const dotEl = document.getElementById('dot' + Math.min(n,3));
+    if (dotEl) dotEl.classList.add('active');
+
+    // progress
+    document.getElementById('progressFill').style.width = (n / (totalSteps-1) * 100) + '%';
+
+    if (n === 1) startBlockAnimation();
+    if (n === 2) initBuildStep();
+  }
+
+  // Step 1: animate blocks appearing
+  function startBlockAnimation() {
+    const items = ['blk0','plus0','blk1','plus1','blk2','plus2','blk3','plus3','blk4'];
+    items.forEach((id, i) => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('visible');
+        if (i === items.length - 1) {
+          setTimeout(() => {
+            document.getElementById('fullSentence').style.opacity = '1';
+            document.getElementById('nextBtn1').classList.add('show');
+          }, 400);
+        }
+      }, i * 200);
+    });
+  }
+
+  // Step 2: build sentence
+  const correctOrder = ['The', 'red', 'car', 'is', 'slow'];
+  const shuffledWords = ['slow', 'The', 'car', 'is', 'red'];
+  let placedWords = [];
+
+  function initBuildStep() {
+    placedWords = [];
+    const bank = document.getElementById('wordBank');
+    const drop = document.getElementById('dropZone');
+    bank.innerHTML = '';
+    drop.innerHTML = 'Tap words in order ↓';
+    drop.classList.remove('correct-drop','wrong-drop','has-words');
+    document.getElementById('buildFeedback').textContent = '';
+    document.getElementById('nextBtn2').classList.remove('show');
+
+    shuffledWords.forEach(word => {
+      const chip = document.createElement('div');
+      chip.className = 'word-chip';
+      chip.textContent = word;
+      chip.onclick = () => placeWord(chip, word);
+      bank.appendChild(chip);
+    });
+  }
+
+  function placeWord(chip, word) {
+    if (chip.classList.contains('placed')) {
+      // remove from placed
+      placedWords = placedWords.filter(w => w !== word || (() => { chip.classList.remove('placed'); return false; })());
+      // actually remove last occurrence
+      const idx = placedWords.lastIndexOf(word);
+      if (idx !== -1) placedWords.splice(idx, 1);
+      chip.classList.remove('placed');
+      updateDropZone();
+      return;
+    }
+    chip.classList.add('placed');
+    placedWords.push(word);
+    updateDropZone();
+
+    if (placedWords.length === correctOrder.length) {
+      checkBuild();
+    }
+  }
+
+  function updateDropZone() {
+    const drop = document.getElementById('dropZone');
+    drop.classList.remove('correct-drop','wrong-drop');
+    if (placedWords.length === 0) {
+      drop.innerHTML = 'Tap words in order ↓';
+      drop.classList.remove('has-words');
+    } else {
+      drop.classList.add('has-words');
+      drop.innerHTML = placedWords.map(w => `<span class="word-chip chip-in-drop">${w}</span>`).join('');
+    }
+  }
+
+  function checkBuild() {
+    const fb = document.getElementById('buildFeedback');
+    const drop = document.getElementById('dropZone');
+    const isCorrect = placedWords.join(' ') === correctOrder.join(' ');
+    if (isCorrect) {
+      drop.classList.add('correct-drop');
+      fb.textContent = '🎉 Perfect! "The red car is slow." ✅';
+      fb.className = 'build-feedback ok';
+      document.getElementById('nextBtn2').classList.add('show');
+    } else {
+      drop.classList.add('wrong-drop');
+      fb.textContent = '❌ Not quite! Try again!';
+      fb.className = 'build-feedback no';
+      setTimeout(() => {
+        placedWords = [];
+        document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('placed'));
+        updateDropZone();
+        fb.textContent = '';
+      }, 1200);
+    }
+  }
+
+  // Step 3: quiz
+  function answerQuiz(btn, correct) {
+    const opts = document.querySelectorAll('#quizOptions .quiz-opt');
+    opts.forEach(o => { o.disabled = true; o.style.pointerEvents = 'none'; });
+    const fb = document.getElementById('quizFeedback');
+    if (correct) {
+      btn.classList.add('correct-opt');
+      fb.textContent = '🎉 Correct! Great job!';
+      fb.className = 'quiz-feedback ok';
+      document.getElementById('nextBtn3').classList.add('show');
+    } else {
+      btn.classList.add('wrong-opt');
+      fb.textContent = '❌ Not quite! The correct order is: The + colour + car + is + adjective.';
+      fb.className = 'quiz-feedback no';
+      setTimeout(() => {
+        opts.forEach(o => { o.disabled = false; o.style.pointerEvents = ''; o.classList.remove('wrong-opt','correct-opt'); });
+        fb.textContent = '';
+      }, 1600);
+    }
+  }
+
+  // Step 4: second quiz
+  function answerQuiz2(btn, word) {
+    const opts = document.querySelectorAll('#quizOptions2 .quiz-opt');
+    opts.forEach(o => { o.disabled = true; o.style.pointerEvents = 'none'; });
+    const fb = document.getElementById('quizFeedback2');
+    if (word === 'green') {
+      btn.classList.add('correct-opt');
+      fb.textContent = '🎉 Yes! "The green car is very slow." ✅';
+      fb.className = 'quiz-feedback ok';
+      document.getElementById('startExBtn').style.display = 'inline-block';
+    } else {
+      btn.classList.add('wrong-opt');
+      fb.textContent = '❌ Remember: we need a colour word here!';
+      fb.className = 'quiz-feedback no';
+      setTimeout(() => {
+        opts.forEach(o => { o.disabled = false; o.style.pointerEvents = ''; o.classList.remove('wrong-opt','correct-opt'); });
+        fb.textContent = '';
+      }, 1600);
+    }
+  }
+
+  function startExercise() {
+    document.getElementById('introOverlay').classList.add('hidden');
+    launchConfetti();
+  }
+
+  // ===== END INTRO =====
+
+  function launchConfetti() {
+    const colors = ['#ff6b35','#ffd166','#06d6a0','#118ab2','#ef476f','#7b2d8b'];
+    for (let i = 0; i < 60; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + 'vw';
+      piece.style.top = '-20px';
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.animationDelay = (Math.random() * 1.2) + 's';
+      piece.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+      piece.style.transform = `rotate(${Math.random()*360}deg)`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 3200);
+    }
+  }
+</script>
+</body>
+</html>
